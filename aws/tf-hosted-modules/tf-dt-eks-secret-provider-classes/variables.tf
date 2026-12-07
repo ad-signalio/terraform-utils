@@ -47,6 +47,18 @@ variable "honeybadger_secret_name" {
   default     = "match-honeybadger-secret"
 }
 
+variable "docker_enabled" {
+  description = "Sync docker_secret_name into the dockerconfig Secret. Set false for a deployment managed by Distr, whose agent injects its own pull secret; then docker_secret_name need not exist. false needs chart_version 0.5.0 or later."
+  type        = bool
+  default     = true
+}
+
+variable "honeybadger_enabled" {
+  description = "Sync honeybadger_secret_name into the honeybadger-api-key Secret. Set false when error tracking is not used; then honeybadger_secret_name need not exist. false needs chart_version 0.6.0 or later."
+  type        = bool
+  default     = true
+}
+
 variable "k8s_rds_pg_secret_name" {
   description = "Kubernetes Secret the Postgres credentials sync into. The match chart's postgres.*Secret values must match this."
   type        = string

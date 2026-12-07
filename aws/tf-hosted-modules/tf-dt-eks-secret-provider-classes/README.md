@@ -47,8 +47,8 @@ module "secret_provider_classes" {
 | `k8s_api_secret_name` (`match-api-secrets`) | `api_secret_name` — Rails keys |
 | `k8s_owning_user_secret_name` (`match-owning-user-credentials`) | `user_secret_name` |
 | `k8s_rds_pg_secret_name` (`match-postgres-credentials`) | `rds_pg_secret_name` |
-| `dockerconfig` | `docker_secret_name` (`match-docker-secret`), account-level |
-| `honeybadger-api-key` | `honeybadger_secret_name` (`match-honeybadger-secret`), account-level |
+| `dockerconfig` | `docker_secret_name` (`match-docker-secret`), account-level, only when `docker_enabled` |
+| `honeybadger-api-key` | `honeybadger_secret_name` (`match-honeybadger-secret`), account-level, only when `honeybadger_enabled` |
 | `smtp-secrets` | `smtp_secret_name`, only when set |
 
 Defaults in brackets. The platform chart consumes `api-secrets`,
@@ -56,9 +56,21 @@ Defaults in brackets. The platform chart consumes `api-secrets`,
 `snicketlabs`, and expects the account-level entries to be
 `snicketlabs-docker-secret` and `snicketlabs-honeybadger-secret`.
 
-The last two come from fixed, account-level Secrets Manager entries that
-**Terraform grants access to but never creates**. They have to exist before the
-release, or the syncer produces nothing for them.
+The docker and Honeybadger Secrets come from fixed, account-level Secrets
+Manager entries that **Terraform grants access to but never creates**. When
+enabled, they have to exist before the release, or the syncer pod waits in
+`ContainerCreating` and the release times out.
+
+Both are on by default. Turn off what the deployment does not use:
+
+| Input | Set `false` when | Needs chart |
+|---|---|---|
+| `docker_enabled` | The deployment is managed by Distr: the agent injects its own pull secret, so the dockerconfig Secret is unused | 0.5.0+ |
+| `honeybadger_enabled` | Error tracking is off: the platform chart only reads `honeybadger-api-key` when `honeybadger.environment` is set | 0.6.0+ |
+
+Then the matching Secrets Manager entry need not exist. The module always
+passes both to the chart rather than relying on its defaults, because chart
+0.5.0 changed the docker default to `false`.
 
 ## Chart version
 
@@ -66,6 +78,10 @@ The module needs `chart_version` 0.4.0 or later, which is the default. Earlier
 charts still render a Redis SecretProviderClass, and the module gives it no
 secret name, so the syncer pod would never start. A precondition stops the plan
 if an older version is pinned.
+
+Turning off `docker_enabled` needs 0.5.0 or later, and `honeybadger_enabled`
+0.6.0 or later: older charts ignore the setting and still mount the secret.
+Preconditions stop the plan in either case.
 
 ## The interlock
 
@@ -131,5 +147,6 @@ Chart 0.1.0 hardcoded `namespace: match` in every template, so any other
 | `timed out waiting for the condition` | The syncer cannot schedule. It is a Deployment, so it needs a node — apply this after compute exists, or set `wait = false` |
 | Secrets never appear, release reports success | The syncer pod is what makes the CSI driver materialise them. Check it is running: nothing mounts the volumes if it is scaled to zero |
 | A secret stops updating after rotation | Same cause. The driver only re-reads while a pod mounts the SecretProviderClass |
+| Syncer stuck in `ContainerCreating`, `ResourceNotFoundException` | A docker or Honeybadger entry is enabled but was never created. Create it, or turn it off with `docker_enabled` / `honeybadger_enabled` |
 | `failed to fetch secret from all regions` | The IRSA role cannot read that entry. `tf-dt-eks`'s policy covers the cluster-prefixed names plus the two account-level ones; anything else needs adding |
 | Pods in `CreateContainerConfigError` | Expected until the syncer has run. If it persists, the Secret name the application expects does not match what this module creates |

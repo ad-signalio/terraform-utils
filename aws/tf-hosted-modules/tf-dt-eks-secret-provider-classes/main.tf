@@ -23,6 +23,16 @@ resource "helm_release" "secrets_configuration" {
     dockerSecretName      = var.docker_secret_name
     honeybadgerSecretName = var.honeybadger_secret_name
 
+    # Always passed, never left to the chart's default: from 0.5.0 the chart
+    # defaults docker.enabled to false, which would silently drop the
+    # dockerconfig Secret on a chart upgrade.
+    docker = {
+      enabled = var.docker_enabled
+    }
+    honeybadger = {
+      enabled = var.honeybadger_enabled
+    }
+
     k8sSecretNames = {
       rdsPg = var.k8s_rds_pg_secret_name
       api   = var.k8s_api_secret_name
@@ -44,6 +54,16 @@ resource "helm_release" "secrets_configuration" {
     precondition {
       condition     = !contains(["0.1.0", "0.2.0", "0.3.0"], var.chart_version)
       error_message = "chart_version must be 0.4.0 or later. Earlier charts render a Redis SecretProviderClass that this module no longer gives a secret name, so the syncer pod never starts."
+    }
+
+    precondition {
+      condition     = var.docker_enabled || !contains(["0.4.0"], var.chart_version)
+      error_message = "docker_enabled = false needs chart_version 0.5.0 or later. Earlier charts ignore docker.enabled and still mount the docker secret, so the syncer pod waits for a secret that was never created."
+    }
+
+    precondition {
+      condition     = var.honeybadger_enabled || !contains(["0.4.0", "0.5.0"], var.chart_version)
+      error_message = "honeybadger_enabled = false needs chart_version 0.6.0 or later. Earlier charts ignore honeybadger.enabled and still mount the Honeybadger secret, so the syncer pod waits for a secret that was never created."
     }
   }
 }
