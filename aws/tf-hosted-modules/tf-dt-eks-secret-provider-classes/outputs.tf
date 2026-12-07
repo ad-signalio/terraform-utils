@@ -4,8 +4,8 @@ output "k8s_secret_names" {
     api         = var.k8s_api_secret_name
     owning_user = var.k8s_owning_user_secret_name
     rds_pg      = var.k8s_rds_pg_secret_name
-    docker      = "dockerconfig"
-    honeybadger = "honeybadger-api-key"
+    docker      = var.docker_enabled ? "dockerconfig" : null
+    honeybadger = var.honeybadger_enabled ? "honeybadger-api-key" : null
     smtp        = var.smtp_secret_name != "" ? "smtp-secrets" : null
   } : {}
 }
