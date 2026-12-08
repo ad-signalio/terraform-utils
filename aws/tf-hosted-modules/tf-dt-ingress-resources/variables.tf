@@ -83,3 +83,17 @@ variable "snicket_labs_remote_lb_access" {
   type        = bool
   default     = true
 }
+
+variable "ingress_class_name" {
+  description = <<-DESC
+    Name of the IngressClass and its IngressClassParams, and the load balancer
+    group name. The default was "match-alb" before v2.0.0.
+
+    Changing it on a running cluster replaces the load balancer: the group name
+    decides which ALB the Ingresses share, so a new name is a new ALB with a new
+    DNS name, and the old one goes once nothing uses it. An environment created
+    before v2.0.0 should set "match-alb" here to keep its load balancer.
+  DESC
+  type        = string
+  default     = "snicketlabs-alb"
+}

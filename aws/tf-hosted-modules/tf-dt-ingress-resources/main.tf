@@ -1,6 +1,8 @@
+# Resource addresses keep their match_alb names so an upgrade does not move
+# state; only the Kubernetes object names follow var.ingress_class_name.
 resource "kubernetes_ingress_class_v1" "match_alb" {
   metadata {
-    name = "match-alb"
+    name = var.ingress_class_name
     annotations = {
       "ingressclass.kubernetes.io/is-default-class" = "true"
     }
@@ -11,7 +13,7 @@ resource "kubernetes_ingress_class_v1" "match_alb" {
     parameters {
       api_group = "eks.amazonaws.com"
       kind      = "IngressClassParams"
-      name      = "match-alb"
+      name      = var.ingress_class_name
     }
   }
 }
@@ -61,13 +63,13 @@ resource "kubernetes_manifest" "match_alb_ingress_class_params" {
     apiVersion = "eks.amazonaws.com/v1"
     kind       = "IngressClassParams"
     metadata = {
-      name = "match-alb"
+      name = var.ingress_class_name
     }
     spec = merge(
       {
         scheme = var.scheme
         group = {
-          name = "match-alb"
+          name = var.ingress_class_name
         }
       },
       length(var.tags) > 0 ? {
