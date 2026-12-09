@@ -9,6 +9,27 @@ running, but without credentials, so new EFS volumes stop provisioning.
 Existing data is not touched -- the filesystem is managed by `tf-dt-efs`, not
 here.
 
+## NetworkPolicy enforcement
+
+`enable_network_policy` (default `true`) turns on enforcement of Kubernetes
+NetworkPolicies.
+
+**Auto Mode (`use_auto_mode = true`, the default): no effect.** Auto Mode has
+no `vpc-cni` add-on. To enforce NetworkPolicies, add the
+`tf-dt-eks-network-policy` module.
+
+**Not Auto Mode (`use_auto_mode = false`): enforcement turns on when you
+upgrade to v1.7.0.** The module sets `enableNetworkPolicy` on the `vpc-cni`
+add-on. On an existing cluster:
+
+- The add-on is updated in place, which rolls the `aws-node` DaemonSet.
+- Every NetworkPolicy already in the cluster takes effect. Policies that were
+  being ignored start blocking traffic.
+
+Before upgrading, run `kubectl get networkpolicy -A` and check that each
+policy allows what its workload needs. To keep the old behaviour, set
+`enable_network_policy = false`.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -49,6 +70,7 @@ here.
 | <a name="input_ascp_addon_version"></a> [ascp\_addon\_version](#input\_ascp\_addon\_version) | The version of the AWS Secrets Store CSI Driver Provider (ASCP) EKS add-on | `string` | `"v3.1.3-eksbuild.1"` | no |
 | <a name="input_create_compute_dependent_addons"></a> [create\_compute\_dependent\_addons](#input\_create\_compute\_dependent\_addons) | Create the addons that need compute before terraform will consider them<br/>healthy: metrics-server, a Deployment.<br/><br/>Set false for the apply that creates the cluster when compute comes from<br/>custom node pools. Those are Kubernetes CRDs, so they cannot be planned<br/>until the cluster exists, which means they land in a later apply -- and<br/>these addons would otherwise sit DEGRADED with<br/>InsufficientNumberOfReplicas until the addon create timeout, failing that<br/>first apply. Leave at the default for every apply after it.<br/><br/>Only consulted under use\_auto\_mode. With managed node groups the upstream<br/>module already orders addons after the node groups. | `bool` | `true` | no |
 | <a name="input_enable_cluster_creator_admin_permissions"></a> [enable\_cluster\_creator\_admin\_permissions](#input\_enable\_cluster\_creator\_admin\_permissions) | Whether to grant admin permissions to the user who creates the cluster. Default is true. | `bool` | `false` | no |
+| <a name="input_enable_network_policy"></a> [enable\_network\_policy](#input\_enable\_network\_policy) | Enforce Kubernetes NetworkPolicies through the vpc-cni add-on. Applies only when use\_auto\_mode is false: Auto Mode has no vpc-cni add-on, so use the tf-dt-eks-network-policy module there. Turning this on makes every NetworkPolicy already in the cluster take effect. | `bool` | `true` | no |
 | <a name="input_enabled_log_types"></a> [enabled\_log\_types](#input\_enabled\_log\_types) | EKS control-plane log types to send to CloudWatch. | `list(string)` | <pre>[<br>  "api",<br>  "audit",<br>  "authenticator",<br>  "scheduler"<br>]</pre> | no |
 | <a name="input_env_name"></a> [env\_name](#input\_env\_name) | The environment name (e.g., sbox-adsignal-shared-us1) | `string` | n/a | yes |
 | <a name="input_hand_created_secret_names"></a> [hand\_created\_secret\_names](#input_hand_created_secret_names) | Secrets Manager secrets the customer creates by hand, which secret-sync may read. Defaults to the adsignal-match chart's; the platform chart uses the snicketlabs- prefixed names. | `list(string)` | <pre>[<br>  "match-docker-secret",<br>  "match-honeybadger-secret"<br>]</pre> | no |
