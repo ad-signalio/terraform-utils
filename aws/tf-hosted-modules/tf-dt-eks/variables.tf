@@ -134,3 +134,9 @@ variable "hand_created_secret_names" {
   type        = list(string)
   default     = ["match-docker-secret", "match-honeybadger-secret"]
 }
+
+variable "enable_network_policy" {
+  description = "Enforce Kubernetes NetworkPolicies through the vpc-cni add-on. Applies only when use_auto_mode is false: Auto Mode has no vpc-cni add-on, so use the tf-dt-eks-network-policy module there. Turning this on makes every NetworkPolicy already in the cluster take effect."
+  type        = bool
+  default     = true
+}

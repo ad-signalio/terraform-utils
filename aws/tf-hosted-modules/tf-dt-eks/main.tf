@@ -96,6 +96,11 @@ locals {
       before_compute              = true
       resolve_conflicts_on_create = "OVERWRITE"
       resolve_conflicts_on_update = "OVERWRITE"
+      # Without this the add-on accepts NetworkPolicies but does not enforce
+      # them. Auto Mode has no vpc-cni add-on: use tf-dt-eks-network-policy.
+      configuration_values = jsonencode({
+        enableNetworkPolicy = var.enable_network_policy ? "true" : "false"
+      })
     }
     aws-ebs-csi-driver = {}
     aws-secrets-store-csi-driver-provider = {
