@@ -13,6 +13,11 @@ resource "helm_release" "secrets_configuration" {
   wait    = var.wait
   timeout = var.timeout
 
+  # A failed install is uninstalled, so the next apply can install it again
+  # rather than failing on "cannot re-use a name that is still in use". A
+  # failed upgrade rolls back to the last good revision. Implies wait.
+  atomic = true
+
   values = [yamlencode({
     clusterName        = var.cluster_name
     secretStoreRoleArn = var.secret_store_role_arn
