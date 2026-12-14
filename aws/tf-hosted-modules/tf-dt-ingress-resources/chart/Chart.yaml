@@ -1,5 +1,0 @@
-apiVersion: v2
-name: ingress-class-params
-description: The IngressClassParams for the EKS Auto Mode load balancer, installed by tf-dt-ingress-resources
-type: application
-version: 0.1.0
