@@ -150,7 +150,10 @@ module "eks_al2023_cluster" {
 
   # env_name is already unique per environment -- no need for a name_prefix.
   iam_role_use_name_prefix        = false
-  include_oidc_root_ca_thumbprint = false
+  # Set the issuer's thumbprint ourselves. With false the module sends an empty
+  # thumbprint_list, AWS fills one in for EKS issuers, and every plan shows an
+  # update to the OIDC provider putting it back.
+  include_oidc_root_ca_thumbprint = true
 
   eks_managed_node_groups = local.eks_managed_node_groups
 
