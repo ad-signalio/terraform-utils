@@ -43,6 +43,10 @@ resource "helm_release" "keda" {
   # create keda namespace
   create_namespace = true
   cleanup_on_fail  = true
+  # A failed install is uninstalled, so the next apply can install it again
+  # rather than failing on "cannot re-use a name that is still in use". A
+  # failed upgrade rolls back to the last good revision. Implies wait.
+  atomic = true
 
   # Disable built-in CRD installation since we manage them manually
   skip_crds = var.install_crds_separately
