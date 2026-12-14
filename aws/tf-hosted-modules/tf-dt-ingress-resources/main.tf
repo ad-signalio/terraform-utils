@@ -18,8 +18,6 @@ resource "kubernetes_ingress_class_v1" "match_alb" {
   }
 }
 
-data "aws_eks_clusters" "default" {}
-
 # Look the certificate up by domain, so callers can name what they own instead
 # of pinning an ARN that changes every time the certificate is reissued. The
 # provider's region decides which one is found, which is what you want: an ALB
@@ -32,8 +30,6 @@ data "aws_acm_certificate" "this" {
 }
 
 locals {
-  cluster_created = contains(data.aws_eks_clusters.default.names, var.eks_cluster_name)
-
   # An explicit list wins over the lookup.
   certificate_arns = length(var.certificate_arns) > 0 ? var.certificate_arns : data.aws_acm_certificate.this[*].arn
 
@@ -57,36 +53,52 @@ locals {
   inbound_cidrs = distinct(concat(var.inbound_cidrs, local.snicket_labs_lb_access))
 }
 
-resource "kubernetes_manifest" "match_alb_ingress_class_params" {
-  count = local.cluster_created ? 1 : 0
-  manifest = {
-    apiVersion = "eks.amazonaws.com/v1"
-    kind       = "IngressClassParams"
-    metadata = {
-      name = var.ingress_class_name
-    }
-    spec = merge(
-      {
-        scheme = var.scheme
-        group = {
-          name = var.ingress_class_name
-        }
-      },
-      length(var.tags) > 0 ? {
-        tags = [for k, v in var.tags : { key = k, value = v }]
-      } : {},
-      length(local.certificate_arns) > 0 ? {
-        certificateARNs = local.certificate_arns
-      } : {},
-      var.ssl_policy != "" ? {
-        sslPolicy = var.ssl_policy
-      } : {},
-      # Left out entirely when empty: the controller's default is 0.0.0.0/0, and
-      # an empty list here would lock the load balancer down to nothing rather
-      # than mean "no opinion".
-      length(local.inbound_cidrs) > 0 ? {
-        inboundCIDRs = local.inbound_cidrs
-      } : {},
-    )
-  }
+# A Helm release rather than kubernetes_manifest, so this installs in the same
+# apply as the cluster. kubernetes_manifest reads the resource schema from the
+# cluster at plan time, which cannot work before the cluster exists. Helm renders
+# the chart locally and only talks to the cluster at apply.
+#
+# Callers must order this module after the cluster and its access entries, with
+# depends_on = [module.eks].
+locals {
+  ingress_class_params_spec = merge(
+    {
+      scheme = var.scheme
+      group = {
+        name = var.ingress_class_name
+      }
+    },
+    length(var.tags) > 0 ? {
+      tags = [for k, v in var.tags : { key = k, value = v }]
+    } : {},
+    length(local.certificate_arns) > 0 ? {
+      certificateARNs = local.certificate_arns
+    } : {},
+    var.ssl_policy != "" ? {
+      sslPolicy = var.ssl_policy
+    } : {},
+    # Left out entirely when empty: the controller's default is 0.0.0.0/0, and
+    # an empty list here would lock the load balancer down to nothing rather
+    # than mean "no opinion".
+    length(local.inbound_cidrs) > 0 ? {
+      inboundCIDRs = local.inbound_cidrs
+    } : {},
+  )
+}
+
+resource "helm_release" "match_alb_ingress_class_params" {
+  name  = "${var.ingress_class_name}-params"
+  chart = "${path.module}/chart"
+  # IngressClassParams is cluster-scoped. The namespace only holds Helm's
+  # release record.
+  namespace = "kube-system"
+
+  # A failed install is uninstalled, so the next apply can install it again. A
+  # failed upgrade rolls back to the last good revision. Implies wait.
+  atomic = true
+
+  values = [yamlencode({
+    name = var.ingress_class_name
+    spec = local.ingress_class_params_spec
+  })]
 }

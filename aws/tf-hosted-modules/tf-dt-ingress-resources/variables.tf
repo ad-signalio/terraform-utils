@@ -1,9 +1,3 @@
-variable "eks_cluster_name" {
-  description = "The environment name (e.g., sbox-adsignal-shared-us1)"
-  type        = string
-}
-
-
 variable "tags" {
   description = <<-DESC
     Tags for the AWS resources the ALB controller provisions for Ingresses using

@@ -5,6 +5,7 @@
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 5.70 |
+| <a name="requirement_helm"></a> [helm](#requirement\_helm) | >= 3.0 |
 | <a name="requirement_kubernetes"></a> [kubernetes](#requirement\_kubernetes) | >= 3.0 |
 
 ## Providers
@@ -12,6 +13,7 @@
 | Name | Version |
 | ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >= 5.70 |
+| <a name="provider_helm"></a> [helm](#provider\_helm) | >= 3.0 |
 | <a name="provider_kubernetes"></a> [kubernetes](#provider\_kubernetes) | >= 3.0 |
 
 ## Modules
@@ -22,10 +24,9 @@ No modules.
 
 | Name | Type |
 | ---- | ---- |
+| [helm_release.match_alb_ingress_class_params](https://registry.terraform.io/providers/hashicorp/helm/latest/docs/resources/release) | resource |
 | [kubernetes_ingress_class_v1.match_alb](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/ingress_class_v1) | resource |
-| [kubernetes_manifest.match_alb_ingress_class_params](https://registry.terraform.io/providers/hashicorp/kubernetes/latest/docs/resources/manifest) | resource |
 | [aws_acm_certificate.this](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/acm_certificate) | data source |
-| [aws_eks_clusters.default](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/data-sources/eks_clusters) | data source |
 
 ## Inputs
 
@@ -33,7 +34,6 @@ No modules.
 | ---- | ----------- | ---- | ------- | :------: |
 | <a name="input_certificate_arns"></a> [certificate\_arns](#input\_certificate\_arns) | ACM certificate ARNs for Ingresses using this IngressClass. Must be in the load balancer's own region. Takes precedence over certificate\_domain. | `list(string)` | `[]` | no |
 | <a name="input_certificate_domain"></a> [certificate\_domain](#input\_certificate\_domain) | Instead of certificate\_arns, look up an ISSUED certificate by domain -- e.g. "*.example.com". Resolved in the provider's region. Ignored if certificate\_arns is set. | `string` | `""` | no |
-| <a name="input_eks_cluster_name"></a> [eks\_cluster\_name](#input\_eks\_cluster\_name) | The environment name (e.g., sbox-adsignal-shared-us1) | `string` | n/a | yes |
 | <a name="input_inbound_cidrs"></a> [inbound\_cidrs](#input\_inbound\_cidrs) | CIDRs allowed to reach the load balancer. The controller writes these into<br/>the security group it creates for the load balancer, so this is how an<br/>internet-facing load balancer gets narrowed to known networks.<br/><br/>Empty leaves the controller's own default in place, which is 0.0.0.0/0. | `list(string)` | `[]` | no |
 | <a name="input_ingress_class_name"></a> [ingress\_class\_name](#input\_ingress\_class\_name) | Name of the IngressClass and its IngressClassParams, and the load balancer<br/>group name. The default was "match-alb" before v2.0.0.<br/><br/>Changing it on a running cluster replaces the load balancer: the group name<br/>decides which ALB the Ingresses share, so a new name is a new ALB with a new<br/>DNS name, and the old one goes once nothing uses it. An environment created<br/>before v2.0.0 should set "match-alb" here to keep its load balancer. | `string` | `"snicketlabs-alb"` | no |
 | <a name="input_scheme"></a> [scheme](#input\_scheme) | Whether the load balancer provisioned for Ingresses using this IngressClass<br/>is reachable from the internet ("internet-facing") or only from inside the<br/>VPC and whatever is peered or VPN'd to it ("internal"). | `string` | `"internet-facing"` | no |
