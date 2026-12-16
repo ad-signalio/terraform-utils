@@ -1,0 +1,56 @@
+{
+  "eks_cluster_details": {
+    "value": {
+      "cluster_name": "fixture-cluster"
+    },
+    "type": "object"
+  },
+  "service_account_role_arn": {
+    "value": "arn:aws:iam::111111111111:role/fixture-sa",
+    "type": "string"
+  },
+  "grafana_cloudwatch_role_arn": {
+    "value": "arn:aws:iam::111111111111:role/fixture-cw",
+    "type": "string"
+  },
+  "grafana_role_arn": {
+    "value": "arn:aws:iam::111111111111:role/fixture-grafana",
+    "type": "string"
+  },
+  "block_storage_class_name": {
+    "value": "fixture-ebs",
+    "type": "string"
+  },
+  "ingress_class_name": {
+    "value": "fixture-alb",
+    "type": "string"
+  },
+  "active_storage_bucket_name": {
+    "value": "fixture-bucket",
+    "type": "string"
+  },
+  "database_name": {
+    "value": "fixture_db",
+    "type": "string"
+  },
+  "database_username": {
+    "value": "fixture_user",
+    "type": "string"
+  },
+  "database_port": {
+    "value": 5432,
+    "type": "number"
+  },
+  "database_host": {
+    "value": "fixture-db.abcdefghijkl.eu-west-2.rds.amazonaws.com",
+    "type": "string"
+  },
+  "k8s_secret_names": {
+    "value": {
+      "rds_pg": "fixture-pg",
+      "api": "fixture-api",
+      "owning_user": "fixture-owner"
+    },
+    "type": "object"
+  }
+}
