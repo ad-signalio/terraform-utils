@@ -1,3 +1,31 @@
+## Upgrading from v1
+
+v2 generates `api_secret_key_base` and `ingest_credential_encryption_key` with
+`random_bytes` instead of `random_id`. A `random_id`'s id is its value, so v1
+printed both keys in plan and apply output, on create and on every refresh.
+
+Upgrading without the steps below gives an existing environment new keys. A new
+`ingest_credential_encryption_key` makes stored ingest credentials unreadable,
+and a new `api_secret_key_base` signs users out. To keep both keys, move them
+into the new resources before the first plan on v2:
+
+1. Change the module `source` to the v2 tag and run `terraform init -upgrade`.
+2. Run this from the root module, with `M` set to this module's address. The
+   output goes to `/dev/null` because `import` prints the value it imports.
+
+   ```bash
+   M=module.application-secrets
+   for k in api_secret_key_base ingest_credential_encryption_key; do
+     b64=$(terraform state show -no-color "$M.random_id.$k" | sed -n 's/^ *b64_std *= *"\(.*\)"$/\1/p')
+     terraform state rm "$M.random_id.$k" > /dev/null
+     terraform import "$M.random_bytes.$k" "$b64" > /dev/null
+   done
+   ```
+
+3. Run `terraform plan`. It should show no change to the secret version.
+
+A new environment needs none of this.
+
 <!-- BEGIN_TF_DOCS -->
 ## Requirements
 
@@ -5,14 +33,14 @@
 | ---- | ------- |
 | <a name="requirement_terraform"></a> [terraform](#requirement\_terraform) | >= 1.0 |
 | <a name="requirement_aws"></a> [aws](#requirement\_aws) | >= 4.0 |
-| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.0 |
+| <a name="requirement_random"></a> [random](#requirement\_random) | >= 3.5 |
 
 ## Providers
 
 | Name | Version |
 | ---- | ------- |
 | <a name="provider_aws"></a> [aws](#provider\_aws) | >= 4.0 |
-| <a name="provider_random"></a> [random](#provider\_random) | >= 3.0 |
+| <a name="provider_random"></a> [random](#provider\_random) | >= 3.5 |
 
 ## Modules
 
@@ -26,8 +54,8 @@ No modules.
 | [aws_secretsmanager_secret.user_password](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/secretsmanager_secret) | resource |
 | [aws_secretsmanager_secret_version.api_secrets_version](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/secretsmanager_secret_version) | resource |
 | [aws_secretsmanager_secret_version.user_password_version](https://registry.terraform.io/providers/hashicorp/aws/latest/docs/resources/secretsmanager_secret_version) | resource |
-| [random_id.api_secret_key_base](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/id) | resource |
-| [random_id.ingest_credential_encryption_key](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/id) | resource |
+| [random_bytes.api_secret_key_base](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/bytes) | resource |
+| [random_bytes.ingest_credential_encryption_key](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/bytes) | resource |
 | [random_password.secret_key_base](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 | [random_password.user_password](https://registry.terraform.io/providers/hashicorp/random/latest/docs/resources/password) | resource |
 

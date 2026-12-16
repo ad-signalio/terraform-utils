@@ -3,12 +3,15 @@ resource "random_password" "secret_key_base" {
   special = false
 }
 
-resource "random_id" "api_secret_key_base" {
-  byte_length = 64 # 64 bytes = 128 hex characters
+# random_bytes, not random_id: a random_id's id is its value, so Terraform
+# printed both keys on create and on every refresh (sc-26318). random_bytes
+# keeps its value in sensitive attributes only.
+resource "random_bytes" "api_secret_key_base" {
+  length = 64 # 128 hex characters
 }
 
-resource "random_id" "ingest_credential_encryption_key" {
-  byte_length = 32
+resource "random_bytes" "ingest_credential_encryption_key" {
+  length = 32
 }
 
 
@@ -24,9 +27,9 @@ resource "aws_secretsmanager_secret" "api_secrets" {
 resource "aws_secretsmanager_secret_version" "api_secrets_version" {
   secret_id = aws_secretsmanager_secret.api_secrets.id
   secret_string = jsonencode({
-    ingest_credential_encryption_key = random_id.ingest_credential_encryption_key.hex
+    ingest_credential_encryption_key = random_bytes.ingest_credential_encryption_key.hex
     secret_key_base                  = random_password.secret_key_base.result
-    api_secret_key_base              = random_id.api_secret_key_base.hex
+    api_secret_key_base              = random_bytes.api_secret_key_base.hex
   })
 }
 
