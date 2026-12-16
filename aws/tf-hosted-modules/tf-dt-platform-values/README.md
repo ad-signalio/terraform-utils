@@ -29,7 +29,7 @@ supports the AWS reference architecture (EKS Auto Mode).
 
    ```bash
    mkdir platform-values && cd platform-values
-   terraform init -from-module="git::https://github.com/ad-signalio/terraform-utils.git//aws/tf-hosted-modules/tf-dt-platform-values?ref=aws/tf-hosted-modules/tf-dt-platform-values/vX.Y.Z"
+   terraform init -from-module="git::https://github.com/ad-signalio/terraform-utils.git?ref=aws/tf-hosted-modules/tf-dt-platform-values/vX.Y.Z"
    ```
 
 3. Create `terraform.tfvars` with your answers:
@@ -66,7 +66,7 @@ Pass the outputs as a map instead of a file, using the same output names:
 
 ```hcl
 module "platform_values" {
-  source = "git::https://github.com/ad-signalio/terraform-utils.git//aws/tf-hosted-modules/tf-dt-platform-values?ref=aws/tf-hosted-modules/tf-dt-platform-values/vX.Y.Z"
+  source = "git::https://github.com/ad-signalio/terraform-utils.git?ref=aws/tf-hosted-modules/tf-dt-platform-values/vX.Y.Z"
 
   outputs = {
     cluster_name       = module.eks.eks_cluster_name
