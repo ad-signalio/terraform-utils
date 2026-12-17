@@ -104,7 +104,7 @@ variable "chart_version" {
 variable "release_name" {
   description = "Helm release name."
   type        = string
-  default     = "match-secrets"
+  default     = "snicketlabs-secrets"
 }
 
 variable "wait" {
