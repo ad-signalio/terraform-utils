@@ -38,10 +38,9 @@ v2 generates `api_secret_key_base` and `ingest_credential_encryption_key` with
 `random_bytes` instead of `random_id`. A `random_id`'s id is its value, so v1
 printed both keys in plan and apply output, on create and on every refresh.
 
-Upgrading without the steps below gives an existing environment new keys. A new
-`ingest_credential_encryption_key` makes stored ingest credentials unreadable,
-and a new `api_secret_key_base` signs users out. To keep both keys, move them
-into the new resources before the first plan on v2:
+Upgrading without the steps below gives an existing environment a new
+`api_secret_key_base`, which signs users out. To keep it, move it into the new
+resource before the first plan on v2:
 
 1. Change the module `source` to the v2 tag and run `terraform init -upgrade`.
 2. Run this from the root module, with `M` set to this module's address. The
@@ -49,14 +48,25 @@ into the new resources before the first plan on v2:
 
    ```bash
    M=module.application-secrets
-   for k in api_secret_key_base ingest_credential_encryption_key; do
-     b64=$(terraform state show -no-color "$M.random_id.$k" | sed -n 's/^ *b64_std *= *"\(.*\)"$/\1/p')
-     terraform state rm "$M.random_id.$k" > /dev/null
-     terraform import "$M.random_bytes.$k" "$b64" > /dev/null
-   done
+   k=api_secret_key_base
+   b64=$(terraform state show -no-color "$M.random_id.$k" | sed -n 's/^ *b64_std *= *"\(.*\)"$/\1/p')
+   terraform state rm "$M.random_id.$k" > /dev/null
+   terraform import "$M.random_bytes.$k" "$b64" > /dev/null
    ```
 
-3. Run `terraform plan`. It should show no change to the secret version.
+3. Run `terraform plan`. It should create a new
+   `ingest_credential_encryption_key` and update the secret version, as below.
+
+## Upgrading from v2.0
+
+Before v2.1, `ingest_credential_encryption_key` was 64 hex characters. Hub uses
+it as a raw AES-256 key, which must be 32 bytes, so it rejected the key and
+could not store ingest credentials or issue S3 external IDs. v2.1 generates 32
+hex characters.
+
+The first apply on v2.1 replaces the key and updates the secret version. No
+data is lost: hub could not encrypt anything with the old key. Once External
+Secrets has synced the new value, restart hub so it reads it.
 
 A new environment needs none of this.
 
