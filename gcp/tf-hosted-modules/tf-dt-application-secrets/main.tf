@@ -17,8 +17,10 @@ resource "random_bytes" "api_secret_key_base" {
   length = 64 # 128 hex characters
 }
 
+# Hub uses this string as a raw AES-256 key, which must be exactly 32 bytes.
+# 16 random bytes as hex is 32 characters.
 resource "random_bytes" "ingest_credential_encryption_key" {
-  length = 32
+  length = 16 # 32 hex characters
 }
 
 resource "random_password" "user_password" {
