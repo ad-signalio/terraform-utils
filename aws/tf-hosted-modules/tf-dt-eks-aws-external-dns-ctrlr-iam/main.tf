@@ -12,8 +12,12 @@ locals {
 }
 
 module "iam_role" {
-  source                        = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
-  name                          = "${local.name}-eks-${local.feature}"
+  source  = "terraform-aws-modules/iam/aws//modules/iam-role-for-service-accounts"
+  version = "~> 6.12"
+  name    = "${local.name}-eks-${local.feature}"
+  # Upstream names the policy External_DNS-<random>. Starting it with the
+  # environment name lets a role scoped to <env_name>-* manage it (BYOC, sc-26733).
+  policy_name                   = "${local.name}-eks-${local.feature}"
   attach_external_dns_policy    = true
   external_dns_hosted_zone_arns = [data.aws_route53_zone.this.arn]
   use_name_prefix               = var.use_name_prefix
