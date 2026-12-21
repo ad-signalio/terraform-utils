@@ -56,3 +56,9 @@ variable "eks_cluster" {
   description = "The target EKS cluster object"
   type        = any
 }
+
+variable "permissions_boundary" {
+  description = "ARN of the policy to set as the permissions boundary on every IAM role this module creates. null sets none."
+  type        = string
+  default     = null
+}
