@@ -21,6 +21,7 @@ module "iam_role" {
   attach_external_dns_policy    = true
   external_dns_hosted_zone_arns = [data.aws_route53_zone.this.arn]
   use_name_prefix               = var.use_name_prefix
+  permissions_boundary          = var.permissions_boundary
 
   oidc_providers = {
     main = {

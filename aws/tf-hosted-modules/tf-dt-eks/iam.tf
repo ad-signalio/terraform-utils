@@ -14,9 +14,10 @@ module "ebs_csi_irsa" {
 
   attach_ebs_csi_policy = true
 
-  name            = "${local.name}-role-ebs"
-  policy_name     = "${local.name}-role-ebs"
-  use_name_prefix = false
+  name                 = "${local.name}-role-ebs"
+  policy_name          = "${local.name}-role-ebs"
+  use_name_prefix      = false
+  permissions_boundary = var.permissions_boundary
 
   oidc_providers = {
     main = {
@@ -40,9 +41,10 @@ module "secrets_csi_irsa" {
     "arn:aws:secretsmanager:*:*:secret:${name}*"],
   )
 
-  name            = "${var.env_name}-secrets-role"
-  policy_name     = "${var.env_name}-secrets-role"
-  use_name_prefix = false
+  name                 = "${var.env_name}-secrets-role"
+  policy_name          = "${var.env_name}-secrets-role"
+  use_name_prefix      = false
+  permissions_boundary = var.permissions_boundary
 
   oidc_providers = {
     main = {

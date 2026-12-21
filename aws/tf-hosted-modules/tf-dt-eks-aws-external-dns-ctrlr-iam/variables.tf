@@ -25,3 +25,9 @@ variable "domain_name" {
   description = "The domain name of the Route53 hosted zone"
   type        = string
 }
+
+variable "permissions_boundary" {
+  description = "ARN of the policy to set as the permissions boundary on every IAM role this module creates. null sets none."
+  type        = string
+  default     = null
+}

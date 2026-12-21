@@ -69,3 +69,9 @@ variable "allow_autoingest" {
   type        = bool
   default     = false
 }
+
+variable "permissions_boundary" {
+  description = "ARN of the policy to set as the permissions boundary on every IAM role this module creates. null sets none."
+  type        = string
+  default     = null
+}

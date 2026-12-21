@@ -33,7 +33,8 @@ locals {
       iam_role_additional_policies = {
         ssm = "arn:aws:iam::aws:policy/AmazonSSMManagedInstanceCore"
       }
-      tags = var.tags
+      iam_role_permissions_boundary = var.permissions_boundary
+      tags                          = var.tags
     }
   }
   # Due to the current EKS Auto Mode API, to disable EKS Auto Mode 
@@ -149,7 +150,9 @@ module "eks_al2023_cluster" {
   subnet_ids = var.private_subnet_ids
 
   # env_name is already unique per environment -- no need for a name_prefix.
-  iam_role_use_name_prefix        = false
+  iam_role_use_name_prefix           = false
+  iam_role_permissions_boundary      = var.permissions_boundary
+  node_iam_role_permissions_boundary = var.permissions_boundary
   # Set the issuer's thumbprint ourselves. With false the module sends an empty
   # thumbprint_list, AWS fills one in for EKS issuers, and every plan shows an
   # update to the OIDC provider putting it back.
