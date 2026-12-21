@@ -41,6 +41,7 @@ module "db" {
   monitoring_interval                   = var.enhanced_monitoring_interval
   monitoring_role_name                  = "${var.env_name}-rds-monitor"
   create_monitoring_role                = var.enhanced_monitoring_interval > 0 ? true : false
+  monitoring_role_permissions_boundary  = var.permissions_boundary
 
   # It would require 2x terraform runs to turn of password rotation by setting manage_master_user_password_rotation to false as it
   # can't be disable on initial rotation. As we don't have a mechanism to co-ordinate automatic rotation with the app side,
