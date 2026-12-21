@@ -237,7 +237,8 @@ resource "aws_iam_policy" "grafana_cloudwatch" {
 }
 
 resource "aws_iam_role" "grafana_cloudwatch" {
-  name = "${local.name}-grafana-cloudwatch"
+  name                 = "${local.name}-grafana-cloudwatch"
+  permissions_boundary = var.permissions_boundary
   assume_role_policy = jsonencode({
     Version = "2012-10-17"
     Statement = [
@@ -275,6 +276,8 @@ module "grafana_iam_assumable_role_with_oidc" {
 
   role_name        = "${local.name}-grafana"
   role_description = "IAM role for the Grafana Kubernetes service account"
+
+  role_permissions_boundary_arn = var.permissions_boundary
 
   provider_url = var.oidc_issuer_url
 
@@ -318,6 +321,8 @@ module "iam_assumable_role_with_oidc" {
 
   role_name        = "${local.name}-service-account-role"
   role_description = "IAM role for Kubernetes service account with S3 access"
+
+  role_permissions_boundary_arn = var.permissions_boundary
 
   provider_url = var.oidc_issuer_url
 
