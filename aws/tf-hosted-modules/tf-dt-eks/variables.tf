@@ -140,3 +140,9 @@ variable "enable_network_policy" {
   type        = bool
   default     = true
 }
+
+variable "permissions_boundary" {
+  description = "ARN of the policy to set as the permissions boundary on every IAM role this module creates. null sets none."
+  type        = string
+  default     = null
+}
