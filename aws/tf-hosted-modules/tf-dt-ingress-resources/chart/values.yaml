@@ -1,5 +1,0 @@
-# Set by tf-dt-ingress-resources. The IngressClassParams name, which is also the
-# IngressClass name and the load balancer group name.
-name: ""
-# The IngressClassParams spec, built in terraform.
-spec: {}
